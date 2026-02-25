@@ -1,0 +1,136 @@
+-- BRAINROT SAVER V70 | QUANTUM PHASE SHIELD (ANTI-KNOCKBACK)
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local ToggleButton = Instance.new("TextButton")
+
+ScreenGui.Parent = game.CoreGui
+ScreenGui.Name = "BrainrotV70"
+
+-- 1. BOTÓN CEREBRO
+ToggleButton.Parent = ScreenGui
+ToggleButton.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+ToggleButton.Position = UDim2.new(0.01, 0, 0.5, 0)
+ToggleButton.Size = UDim2.new(0, 35, 0, 35)
+ToggleButton.Text = "🧠"
+ToggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleButton.Draggable = true
+Instance.new("UICorner", ToggleButton).CornerRadius = UDim.new(1, 0)
+
+-- 2. MENÚ PRINCIPAL
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+MainFrame.Position = UDim2.new(0.3, 0, 0.3, 0)
+MainFrame.Size = UDim2.new(0, 150, 0, 200)
+MainFrame.Visible = false
+Instance.new("UICorner", MainFrame)
+local UIList = Instance.new("UIListLayout", MainFrame)
+UIList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+UIList.Padding = UDim.new(0, 8)
+
+ToggleButton.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+end)
+
+local function CreateBtn(txt, callback)
+    local btn = Instance.new("TextButton", MainFrame)
+    btn.Size = UDim2.new(0, 130, 0, 32)
+    btn.Text = txt
+    btn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextSize = 11
+    Instance.new("UICorner", btn)
+    btn.MouseButton1Click:Connect(callback)
+end
+
+-- --- FUNCIONES V70 ---
+
+_G.KillMonsters = false
+
+CreateBtn("Eliminar Monstruos", function()
+    _G.KillMonsters = not _G.KillMonsters
+    
+    task.spawn(function()
+        local lp = game.Players.LocalPlayer
+        while _G.KillMonsters do
+            pcall(function()
+                local char = lp.Character
+                local hrp = char:FindFirstChild("HumanoidRootPart")
+                local hum = char:FindFirstChild("Humanoid")
+
+                -- [BLOQUEO DE EMPUJE FÍSICO]
+                if hrp and hum then
+                    -- Si algo intenta darte velocidad externa, la limpiamos
+                    if hum.MoveDirection.Magnitude < 0.1 then
+                        hrp.Velocity = Vector3.new(0, 0, 0)
+                        hrp.RotVelocity = Vector3.new(0, 0, 0)
+                    end
+                    -- Forzamos que no te caigas al suelo (Ragdoll)
+                    hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+                    hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+                end
+
+                -- [LIMPIEZA RADICAL DE MONSTRUOS]
+                for _, v in pairs(workspace:GetDescendants()) do
+                    if v:IsA("Model") and v:FindFirstChild("Humanoid") and v.Name ~= lp.Name then
+                        v.Humanoid.Health = 0
+                        
+                        for _, p in pairs(v:GetDescendants()) do
+                            if p:IsA("BasePart") then
+                                p.CanCollide = false
+                                p.CanTouch = false -- Desactiva sensores de daño/empuje
+                                -- Si el monstruo está cerca, lo lanzamos al vacío absoluto
+                                if hrp and (p.Position - hrp.Position).Magnitude < 15 then
+                                    p.CFrame = CFrame.new(0, -1000, 0)
+                                end
+                            elseif p:IsA("TouchTransmitter") then
+                                p:Destroy() -- Borra el sensor que causa el empuje
+                            end
+                        end
+                    end
+                end
+
+                -- [PEGADO DE BRAINROT SIN FALLOS]
+                for _, obj in pairs(char:GetChildren()) do
+                    if obj:IsA("Model") or (obj:IsA("BasePart") and obj.Name:find("Brainrot")) then
+                        for _, p in pairs(obj:GetDescendants()) do
+                            if p:IsA("BasePart") then
+                                p.CanCollide = false
+                                if not p:FindFirstChild("HardWeld") then
+                                    local w = Instance.new("WeldConstraint")
+                                    w.Name = "HardWeld"
+                                    w.Part0 = p
+                                    w.Part1 = hrp
+                                    w.Parent = p
+                                    p.CFrame = hrp.CFrame * CFrame.new(0, -0.5, -1.5)
+                                end
+                            end
+                        end
+                    end
+                end
+            end)
+            task.wait(0.01) -- Velocidad de respuesta instantánea
+        end
+    end)
+end)
+
+-- 2. IR AL FINAL
+CreateBtn("IR AL FINAL", function()
+    game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-7.23, 3.22, 2239.24)
+end)
+
+-- 3. TP MI BASE
+CreateBtn("TP Mi Base", function()
+    game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-22, 5, 18)
+end)
+
+-- 4. VELOCIDAD 170 (Ajustada al video)
+CreateBtn("Velocidad 170", function()
+    task.spawn(function()
+        while true do
+            pcall(function()
+                game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = 170
+            end)
+            task.wait(0.1)
+        end
+    end)
+end)
